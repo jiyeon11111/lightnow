@@ -12,7 +12,8 @@ import { useT } from '@/lib/colors';
 import { ddayLabel, diffDays } from '@/lib/date';
 import { HEADING } from '@/lib/fonts';
 import { gapFields, skillCounts } from '@/lib/path';
-import { PICKS_WEEK, picksFor, reasonsFor } from '@/lib/picks';
+import { PICKS_META, picksFor, reasonsFor } from '@/lib/picks';
+import { useRemoteContent } from '@/lib/remote';
 import { useStore } from '@/lib/store';
 import { useSaveToggle } from '@/lib/use-save';
 
@@ -42,6 +43,7 @@ const openLink = (url: string) => {
 export default function PicksScreen() {
   const t = useT();
   const { postings, profile } = useStore();
+  useRemoteContent();
   const [filter, setFilter] = useState(ALL);
   const [sort, setSort] = useState<Sort>('fit');
   const { fly, toast, msg, isSaved, toggle: save } = useSaveToggle('별 하나 담김 · 링 후보에 올렸어요');
@@ -79,7 +81,7 @@ export default function PicksScreen() {
         <Text style={[styles.back, { color: t.sub }]} onPress={() => router.back()}>
           ‹  뒤로
         </Text>
-        <BigTitle caption={`LIGHTNOW PICKS · ${PICKS_WEEK}`} sub="매주 직접 고른 공고예요">
+        <BigTitle caption={`LIGHTNOW PICKS · ${PICKS_META.week}`} sub="매주 직접 고른 공고예요">
           This week
         </BigTitle>
 
@@ -138,7 +140,7 @@ export default function PicksScreen() {
                 onPress={() => setFilter(label)}
                 style={[styles.chip, on ? { backgroundColor: t.text, borderColor: t.text } : { borderColor: t.line2 }]}>
                 <Text style={{ fontSize: 13, color: on ? t.bg : t.sub }}>{label}</Text>
-                <Text style={{ fontSize: 12, fontFamily: HEADING, color: on ? t.bg : t.muted }}>{n}</Text>
+                <Text style={{ fontSize: 12, fontFamily: HEADING, color: on ? t.bg : t.sub }}>{n}</Text>
               </Pressable>
             );
           })}
@@ -148,9 +150,12 @@ export default function PicksScreen() {
           <Caps>{`${shown.length} PICKS`}</Caps>
           <View style={{ flexDirection: 'row', gap: 14 }}>
             {(['fit', 'deadline'] as Sort[]).map((s) => (
-              <Caps key={s} color={sort === s ? t.text : t.muted} onPress={() => setSort(s)}>
+              <Text
+                key={s}
+                onPress={() => setSort(s)}
+                style={{ fontSize: 13, color: sort === s ? t.text : t.sub, fontWeight: sort === s ? '600' : '400' }}>
                 {s === 'fit' ? '추천순' : '마감순'}
-              </Caps>
+              </Text>
             ))}
           </View>
         </View>
@@ -178,7 +183,7 @@ export default function PicksScreen() {
                     {p.host}
                   </Text>
                   {reasons.length > 0 && (
-                    <Text style={[styles.reason, { color: t.soft }]} numberOfLines={1}>
+                    <Text style={[styles.reason, { color: t.text }]} numberOfLines={1}>
                       {`✦ ${reasons.join(' · ')}`}
                     </Text>
                   )}
@@ -197,7 +202,7 @@ export default function PicksScreen() {
 
         {shown.length === 0 && filter !== ALL && (
           <View style={{ alignItems: 'center', marginTop: 24, gap: 12 }}>
-            <Text style={{ color: t.muted, fontSize: 14 }}>이 조건의 공고는 이번 주에 없어요</Text>
+            <Text style={{ color: t.sub, fontSize: 14 }}>이 조건의 공고는 이번 주에 없어요</Text>
             <Pressable onPress={() => setFilter(ALL)} style={[styles.chip, { borderColor: t.line2 }]}>
               <Text style={{ fontSize: 13, color: t.sub }}>전체 보기</Text>
             </Pressable>
@@ -206,7 +211,7 @@ export default function PicksScreen() {
 
         {all.length > 0 && (
           <View style={styles.footer}>
-            <Caps color={t.muted}>이번 주 Picks는 여기까지 · 매주 월요일 교체</Caps>
+            <Text style={{ fontSize: 12, color: t.sub }}>이번 주 Picks는 여기까지 · 매주 월요일 교체</Text>
             <Pressable onPress={() => router.push('/posting/new')} hitSlop={8}>
               <Text style={{ fontSize: 13, color: t.sub }}>직접 추가  →</Text>
             </Pressable>
@@ -223,7 +228,7 @@ const styles = StyleSheet.create({
   content: { paddingHorizontal: 20, paddingTop: 10, paddingBottom: 80 },
   back: { fontSize: 14, paddingVertical: 10 },
   between: { flexDirection: 'row', justifyContent: 'space-between' },
-  nightCap: { fontSize: 11, letterSpacing: 2.2, color: NIGHT.sub },
+  nightCap: { fontSize: 12, letterSpacing: 2.2, color: NIGHT.sub },
   topTitle: { fontSize: 20, lineHeight: 27, color: NIGHT.text, marginTop: 12 },
   topSub: { fontSize: 13, color: NIGHT.sub, marginTop: 4 },
   topReason: { fontSize: 13, color: NIGHT.lemon, marginTop: 10 },
@@ -259,10 +264,10 @@ const styles = StyleSheet.create({
   },
   sortRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginBottom: 10 },
   cardTop: { flexDirection: 'row', gap: 6, flexWrap: 'wrap' },
-  cat: { fontSize: 11, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
+  cat: { fontSize: 12, borderWidth: 1, borderRadius: 999, paddingHorizontal: 8, paddingVertical: 2, overflow: 'hidden' },
   title: { fontSize: 17, lineHeight: 23, marginTop: 10 },
   host: { fontSize: 13, marginTop: 2 },
-  reason: { fontSize: 12, marginTop: 8 },
+  reason: { fontSize: 13, marginTop: 8 },
   cardBottom: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12 },
   footer: { alignItems: 'center', gap: 10, marginTop: 18 },
 });

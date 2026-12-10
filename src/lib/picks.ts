@@ -17,7 +17,11 @@ export type Pick = {
   seniorOnly?: boolean;
 };
 
-export const PICKS_WEEK = 'DEC W2';
+/**
+ * 서버(Supabase)에 연결돼 있으면 lib/remote.ts가 앱 시작 때 PICKS와 week를 서버 값으로 바꿔 넣는다.
+ * 아래 값은 서버가 없거나 연결이 안 될 때 쓰는 기본값이다.
+ */
+export const PICKS_META = { week: 'DEC W2' };
 export const PICKS: Pick[] = [
   // 누구에게나
   { title: '2027 에몬스 장학생 19기', host: '에몬스가구', category: '장학금',
@@ -66,6 +70,7 @@ export function picksFor(
   grade = '',
   gaps: string[] = [],
   limit = 3,
+  pool: Pick[] = PICKS,
 ) {
   const senior = grade === '' || grade === '4학년 이상';
   const score = (p: Pick) =>
@@ -73,7 +78,7 @@ export function picksFor(
     (kinds.includes(p.category) ? 1 : 0) +
     // 아직 역량이 비어 있는 관심 분야면 한 번 더 밀어준다
     p.fields.filter((f) => gaps.includes(f)).length;
-  return PICKS.filter((p) => isOpen(p.deadline) && (senior || !p.seniorOnly))
+  return pool.filter((p) => isOpen(p.deadline) && (senior || !p.seniorOnly))
     .map((p) => ({ ...p, score: score(p) }))
     .sort((a, b) => b.score - a.score || a.deadline.localeCompare(b.deadline))
     .slice(0, limit);

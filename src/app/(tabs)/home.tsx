@@ -11,7 +11,8 @@ import { Caps, DDay, OutlineButton, Row, SectionHead, Sparkle, Wordmark } from '
 import { useT } from '@/lib/colors';
 import { diffDays } from '@/lib/date';
 import { HEADING } from '@/lib/fonts';
-import { PICKS_WEEK, picksFor } from '@/lib/picks';
+import { PICKS_META, picksFor } from '@/lib/picks';
+import { useRemoteContent } from '@/lib/remote';
 import { subj } from '@/lib/korean';
 import { gapFields, skillCounts } from '@/lib/path';
 import { datedSchedules, useStore } from '@/lib/store';
@@ -50,6 +51,7 @@ export default function Home() {
   const t = useT();
   const now = new Date();
   const { postings, addPosting, profile, forecasts, updatePosting } = useStore();
+  useRemoteContent();
   const gaps = gapFields(profile?.fields ?? [], skillCounts(postings));
   const soonForecasts = forecasts.filter((f) => diffDays(f.date) >= 0 && diffDays(f.date) <= 45);
   const picks = picksFor(profile?.fields ?? [], profile?.kinds ?? [], (d) => diffDays(d) >= 0, profile?.grade ?? '', gaps);
@@ -59,7 +61,7 @@ export default function Home() {
   const picksBlock = picks.length > 0 && (
     <Glass style={styles.picks} pad={0}>
       <View style={{ paddingHorizontal: 16, paddingTop: 14, paddingBottom: 2 }}>
-      <SectionHead label={profile?.fields.length ? 'PICKED FOR YOU' : 'LIGHTNOW PICKS'} right={<Caps color={t.muted}>{PICKS_WEEK}</Caps>} />
+      <SectionHead label={profile?.fields.length ? 'PICKED FOR YOU' : 'LIGHTNOW PICKS'} right={<Caps color={t.muted}>{PICKS_META.week}</Caps>} />
       {picks.map((p, i) => {
         const saved = isSaved(p.link);
         return (

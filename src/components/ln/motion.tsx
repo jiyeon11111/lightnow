@@ -400,7 +400,7 @@ export function SaveButton({ saved, firedAt }: { saved: boolean; firedAt?: numbe
             : { borderColor: t.line2, borderWidth: 1 },
           { transform: [{ scale: press.interpolate({ inputRange: [0, 1], outputRange: [1, 0.86] }) }] },
         ]}>
-        <Text style={{ fontSize: 11, fontWeight: lit ? '500' : '400', color: lit ? t.onLemon : t.muted }}>
+        <Text style={{ fontSize: 11, fontWeight: lit ? '500' : '400', color: lit ? t.onLemon : t.sub }}>
           {flash ? '켜짐' : saved ? '담음' : '+ 담기'}
         </Text>
       </Animated.View>
